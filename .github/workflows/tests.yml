@@ -1,0 +1,32 @@
+name: BEKIUZ TRADE AI checks
+
+on:
+  push:
+    branches: [main, "ci/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trade-ai-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run smoke and safety checks
+        run: node tests/smoke.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/index.js
+          node --check src/page.js
